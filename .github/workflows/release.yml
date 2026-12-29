@@ -44,6 +44,9 @@ jobs:
       - name: Run Windows 11 Widgets Tests
         run: pwsh -ExecutionPolicy Bypass -File tests/Widgets.Tests.ps1
 
+      - name: Run RAM Telemetry & Optimizer Tests
+        run: pwsh -ExecutionPolicy Bypass -File tests/RamTelemetry.Tests.ps1
+
       - name: Verify Deliverable
         run: |
           $setupExe = "releases\SystemCoreMonitor-Setup.exe"
