@@ -22,6 +22,35 @@ namespace SystemCoreMonitor.Core
 
         /// <summary>Whether to sample GPU and NPU hardware accelerator engines. Can be disabled to save CPU cycles.</summary>
         public bool EnableAcceleratorsMonitoring { get; set; } = true;
+
+        /// <summary>Action on left-clicking the system tray icon: "Widget" (flyout) or "Dashboard" (main window).</summary>
+        public string TrayClickAction { get; set; } = "Widget";
+
+        /// <summary>Floating widget layout mode: "Auto" (smart horizontal/grid), "Horizontal", "Grid", or "Vertical".</summary>
+        public string WidgetLayout { get; set; } = "Auto";
+
+        /// <summary>Auto-hide the widget flyout when it loses focus (ignored when pinned).</summary>
+        public bool WidgetAutoHide { get; set; } = true;
+
+        /// <summary>Whether the widget is pinned topmost and kept open.</summary>
+        public bool WidgetPinned { get; set; } = false;
+
+        /// <summary>Widget window opacity (0.75 to 1.0).</summary>
+        public double WidgetOpacity { get; set; } = 1.0;
+
+        /// <summary>Last user-dragged left position when pinned.</summary>
+        public double? WidgetLeft { get; set; }
+
+        /// <summary>Last user-dragged top position when pinned.</summary>
+        public double? WidgetTop { get; set; }
+
+        public bool WidgetShowCpu { get; set; } = true;
+        public bool WidgetShowRam { get; set; } = true;
+        public bool WidgetShowGpu { get; set; } = true;
+        public bool WidgetShowNpu { get; set; } = false;
+        public bool WidgetShowNet { get; set; } = true;
+        public bool WidgetShowDisk { get; set; } = false;
+        public bool WidgetShowAiAgents { get; set; } = false;
     }
 
     [JsonSourceGenerationOptions(

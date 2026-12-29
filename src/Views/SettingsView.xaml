@@ -438,6 +438,304 @@
                 </StackPanel>
             </Border>
 
+            <!-- Mini Widget & Tray Customization Card -->
+            <Border Style="{StaticResource BentoCardStyle}" Padding="18,14" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{Binding TitleMiniWidget}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{Binding DescMiniWidget}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+
+                    <!-- Tray Left-Click Action -->
+                    <TextBlock Text="{Binding TrayClickLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6"/>
+                    <WrapPanel Margin="0,0,0,10">
+                        <Button Command="{Binding SetTrayClickActionCommand}" CommandParameter="Widget" Margin="0,0,8,6" Padding="14,7">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsTrayClickWidget}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentCpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentCpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding TrayClickWidgetText}" FontSize="12.5" FontWeight="SemiBold"/>
+                        </Button>
+                        <Button Command="{Binding SetTrayClickActionCommand}" CommandParameter="Dashboard" Margin="0,0,8,6" Padding="14,7">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsTrayClickDashboard}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentCpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentCpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding TrayClickDashboardText}" FontSize="12.5" FontWeight="SemiBold"/>
+                        </Button>
+                    </WrapPanel>
+
+                    <!-- Smart Layout Mode -->
+                    <TextBlock Text="{Binding WidgetLayoutLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6"/>
+                    <WrapPanel Margin="0,0,0,10">
+                        <Button Command="{Binding SetWidgetLayoutCommand}" CommandParameter="Auto" Margin="0,0,8,6" Padding="12,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWidgetLayoutAuto}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentCpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentCpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding WidgetLayoutAutoText}" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                        <Button Command="{Binding SetWidgetLayoutCommand}" CommandParameter="Horizontal" Margin="0,0,8,6" Padding="12,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWidgetLayoutHorizontal}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentCpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentCpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding WidgetLayoutHorizontalText}" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                        <Button Command="{Binding SetWidgetLayoutCommand}" CommandParameter="Grid" Margin="0,0,8,6" Padding="12,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWidgetLayoutGrid}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentCpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentCpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding WidgetLayoutGridText}" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                        <Button Command="{Binding SetWidgetLayoutCommand}" CommandParameter="Vertical" Margin="0,0,8,6" Padding="12,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWidgetLayoutVertical}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentCpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentCpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding WidgetLayoutVerticalText}" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                    </WrapPanel>
+
+                    <!-- Visible Metrics Toggles -->
+                    <TextBlock Text="{Binding WidgetMetricsLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6"/>
+                    <WrapPanel Margin="0,0,0,10">
+                        <Button Command="{Binding ToggleWidgetMetricCommand}" CommandParameter="Cpu" Margin="0,0,6,6" Padding="12,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WidgetShowCpu}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentCpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentCpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="CPU" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                        <Button Command="{Binding ToggleWidgetMetricCommand}" CommandParameter="Ram" Margin="0,0,6,6" Padding="12,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WidgetShowRam}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentRam}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentRam}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="RAM" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                        <Button Command="{Binding ToggleWidgetMetricCommand}" CommandParameter="Gpu" Margin="0,0,6,6" Padding="12,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WidgetShowGpu}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentGpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentGpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="GPU" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                        <Button Command="{Binding ToggleWidgetMetricCommand}" CommandParameter="Npu" Margin="0,0,6,6" Padding="12,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WidgetShowNpu}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentNpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentNpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="NPU" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                        <Button Command="{Binding ToggleWidgetMetricCommand}" CommandParameter="Net" Margin="0,0,6,6" Padding="12,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WidgetShowNet}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentNetwork}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentNetwork}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding WidgetMetricNetText}" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                        <Button Command="{Binding ToggleWidgetMetricCommand}" CommandParameter="Disk" Margin="0,0,6,6" Padding="12,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WidgetShowDisk}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentDisk}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentDisk}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding WidgetMetricDiskText}" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                        <Button Command="{Binding ToggleWidgetMetricCommand}" CommandParameter="AiAgents" Margin="0,0,6,6" Padding="12,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WidgetShowAiAgents}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentNpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentNpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding WidgetMetricAiText}" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                    </WrapPanel>
+
+                    <!-- Behavior & Opacity -->
+                    <TextBlock Text="{Binding WidgetBehaviorLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6"/>
+                    <WrapPanel>
+                        <Button Command="{Binding ToggleWidgetAutoHideCommand}" Margin="0,0,8,6" Padding="12,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WidgetAutoHide}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentCpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentCpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding WidgetAutoHideText}" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                        <Button Command="{Binding ToggleWidgetPinnedCommand}" Margin="0,0,8,6" Padding="12,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WidgetPinned}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentCpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentCpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding WidgetPinnedText}" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                        <Button Command="{Binding SetWidgetOpacityCommand}" CommandParameter="0.8" Margin="0,0,6,6" Padding="10,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWidgetOpacity80}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentCpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentCpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="80%" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                        <Button Command="{Binding SetWidgetOpacityCommand}" CommandParameter="0.9" Margin="0,0,6,6" Padding="10,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWidgetOpacity90}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentCpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentCpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="90%" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                        <Button Command="{Binding SetWidgetOpacityCommand}" CommandParameter="1.0" Margin="0,0,6,6" Padding="10,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWidgetOpacity100}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentCpu}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentCpu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="100%" FontSize="12" FontWeight="SemiBold"/>
+                        </Button>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
             <!-- Windows 11 Native Widgets Card -->
             <Border Style="{StaticResource BentoCardStyle}" Padding="18,14" Margin="0,0,0,12">
                 <StackPanel>

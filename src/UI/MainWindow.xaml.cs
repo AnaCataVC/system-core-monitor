@@ -37,6 +37,7 @@ namespace SystemCoreMonitor.UI
 
         private readonly DispatcherTimer _timer = new();
         private readonly TrayManager _trayManager = new();
+        private WidgetFlyoutWindow? _widgetFlyout;
         private AppConfig _config = new();
         private DispatcherTimer? _toastTimer;
 
@@ -99,6 +100,7 @@ namespace SystemCoreMonitor.UI
             _viewModel.Settings.ThemeChanged += theme =>
             {
                 App.SetTheme(theme);
+                _widgetFlyout?.RefreshTheme();
                 string themeLabel = theme switch
                 {
                     "Light" => "Pastel Light",
@@ -113,6 +115,7 @@ namespace SystemCoreMonitor.UI
             {
                 LocalizationManager.CurrentLanguage = lang;
                 ApplyMainChromeLocalization();
+                _widgetFlyout?.ApplyLocalization();
                 ShowToast(lang == "es" ? "Idioma cambiado a Español" : "Language set to English", NotificationType.Info);
             };
 
@@ -139,6 +142,7 @@ namespace SystemCoreMonitor.UI
                     TxtWidgetGpu.Text = "Off";
                     ProgressWidgetGpu.Value = 0;
                 }
+                _widgetFlyout?.UpdateConfig(_config);
                 ShowToast(enabled 
                     ? (LocalizationManager.CurrentLanguage == "es" ? "Monitoreo de aceleradores activado" : "Accelerators monitoring enabled") 
                     : (LocalizationManager.CurrentLanguage == "es" ? "Monitoreo de aceleradores desactivado" : "Accelerators monitoring disabled"), 
@@ -166,6 +170,12 @@ namespace SystemCoreMonitor.UI
                     ? $"Periodo de retención IA: {days} días"
                     : $"AI transcript retention period: {days} days";
                 ShowToast(msg, NotificationType.Info);
+            };
+
+            _viewModel.Settings.WidgetConfigChanged += cfg =>
+            {
+                _config = cfg;
+                _widgetFlyout?.UpdateConfig(cfg);
             };
         }
 
@@ -283,6 +293,7 @@ namespace SystemCoreMonitor.UI
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             InitHwndHooks();
+            InitWidgetFlyout();
             InitAppBranding();
             InitTray();
             SyncTrayMenuCheckStates();
@@ -291,6 +302,24 @@ namespace SystemCoreMonitor.UI
             _timer.Start();
             _ = SampleTelemetryTickAsync();
             _ = ScanBloatInitialAsync();
+        }
+
+        private void InitWidgetFlyout()
+        {
+            if (_widgetFlyout != null) return;
+            _widgetFlyout = new WidgetFlyoutWindow(_config);
+            _widgetFlyout.OpenDashboardRequested += () => TrayMenuRestore_Click(this, new RoutedEventArgs());
+            _widgetFlyout.OpenSettingsRequested += () =>
+            {
+                TrayMenuRestore_Click(this, new RoutedEventArgs());
+                _viewModel.NavigateCommand.Execute(typeof(SettingsViewModel));
+            };
+            _widgetFlyout.OptimizeRamRequested += () => _viewModel.Dashboard.OptimizeMemoryCommand.Execute(null);
+            _widgetFlyout.ConfigChanged += cfg =>
+            {
+                _config = cfg;
+                _viewModel.Settings.ReloadWidgetState(cfg);
+            };
         }
 
         private async Task ScanBloatInitialAsync()
@@ -324,7 +353,20 @@ namespace SystemCoreMonitor.UI
             else if (msg == NativeMethods.WM_TRAYICON)
             {
                 int mouseMsg = (int)(lParam.ToInt64() & 0xFFFF);
-                if (mouseMsg == 0x0202 || mouseMsg == 0x0203) // WM_LBUTTONUP or WM_LBUTTONDBLCLK
+                if (mouseMsg == 0x0202) // WM_LBUTTONUP
+                {
+                    if (string.Equals(_config.TrayClickAction, "Widget", StringComparison.OrdinalIgnoreCase))
+                    {
+                        InitWidgetFlyout();
+                        _widgetFlyout?.ToggleNearTray();
+                    }
+                    else
+                    {
+                        TrayMenuRestore_Click(this, new RoutedEventArgs());
+                    }
+                    handled = true;
+                }
+                else if (mouseMsg == 0x0203) // WM_LBUTTONDBLCLK
                 {
                     TrayMenuRestore_Click(this, new RoutedEventArgs());
                     handled = true;
@@ -375,6 +417,7 @@ namespace SystemCoreMonitor.UI
                     bmp.Freeze();
                     ImgAppLogo.Source = bmp;
                     ImgWidgetLogo.Source = bmp;
+                    _widgetFlyout?.SetLogo(bmp);
                 }
             }
             catch { }
@@ -400,8 +443,10 @@ namespace SystemCoreMonitor.UI
 
             try
             {
+                bool flyoutVisible = _widgetFlyout?.IsVisible == true;
+
                 // Hidden in the tray: only the tooltip is on screen, so sample just what it shows.
-                if (!IsVisible || WindowState == WindowState.Minimized)
+                if ((!IsVisible || WindowState == WindowState.Minimized) && !flyoutVisible)
                 {
                     var trayCpu = await Task.Run(() => _cpu.Sample());
                     var trayMem = await Task.Run(() => _mem.Sample());
@@ -422,12 +467,13 @@ namespace SystemCoreMonitor.UI
                     : null;
 
                 // 2. Slower background analyzers (AI sessions, accelerators, services, startup)
-                var aiTask = activeTab == _viewModel.AiAgents ? Task.Run(() => _ai.Sample()) : null;
+                bool needsAi = activeTab == _viewModel.AiAgents || (flyoutVisible && _widgetFlyout!.WantsAiAgents);
+                var aiTask = needsAi ? Task.Run(() => _ai.Sample()) : null;
                 var svcTask = activeTab == _viewModel.Services ? Task.Run(() => _svc.Sample()) : null;
                 var startupTask = activeTab == _viewModel.Startup ? Task.Run(() => _startup.Sample()) : null;
 
                 bool needsAccelerators = _config.EnableAcceleratorsMonitoring &&
-                    (activeTab == _viewModel.Dashboard || activeTab == _viewModel.Accelerators || _isWidgetMode);
+                    (activeTab == _viewModel.Dashboard || activeTab == _viewModel.Accelerators || _isWidgetMode || (flyoutVisible && _widgetFlyout!.WantsAccelerators));
                 var accelTask = needsAccelerators
                     ? Task.Run(() => _accelEngine.SampleAllEngines())
                     : null;
@@ -479,9 +525,16 @@ namespace SystemCoreMonitor.UI
                 {
                     _viewModel.Accelerators.Update(gpu, npu);
                 }
-                if (aiTask != null) _viewModel.AiAgents.Update(await aiTask);
+                AiAgentMetric? aiResult = null;
+                if (aiTask != null)
+                {
+                    aiResult = await aiTask;
+                    if (activeTab == _viewModel.AiAgents) _viewModel.AiAgents.Update(aiResult);
+                }
                 if (svcTask != null) _viewModel.Services.Update(await svcTask);
                 if (startupTask != null) _viewModel.Startup.Update(await startupTask);
+
+                _widgetFlyout?.UpdateMetrics(cpu, mem, gpu, npu, net, disk, aiResult);
 
                 TxtWidgetGpu.Text = needsAccelerators ? $"{gpu.LoadPercent:F0}%" : "Off";
                 ProgressWidgetGpu.Value = needsAccelerators ? gpu.LoadPercent : 0;
@@ -673,40 +726,8 @@ namespace SystemCoreMonitor.UI
 
         public void MenuViewWidget_Click(object sender, RoutedEventArgs e)
         {
-            if (_isWidgetMode) return;
-
-            // Remember previous dashboard geometry
-            _prevWindowState = WindowState;
-            if (WindowState == WindowState.Maximized)
-            {
-                WindowState = WindowState.Normal;
-            }
-            _prevWidth = Width >= 960 ? Width : 1200;
-            _prevHeight = Height >= 600 ? Height : 760;
-            _prevLeft = Left;
-            _prevTop = Top;
-
-            _isWidgetMode = true;
-            ContainerMainView.Visibility = Visibility.Collapsed;
-            ContainerWidgetView.Visibility = Visibility.Visible;
-
-            ResizeMode = ResizeMode.NoResize;
-
-            // Fixed locked widget dimensions (immune to maximization)
-            MinWidth = 360;
-            MinHeight = 96;
-            MaxWidth = 360;
-            MaxHeight = 96;
-            Width = 360;
-            Height = 96;
-
-            // Ensure widget is within work area bounds
-            var workArea = SystemParameters.WorkArea;
-            if (Left + Width > workArea.Right || Top + Height > workArea.Bottom || Left < workArea.Left || Top < workArea.Top)
-            {
-                Left = workArea.Right - Width - 30;
-                Top = workArea.Bottom - Height - 30;
-            }
+            InitWidgetFlyout();
+            _widgetFlyout?.ShowNearTray();
         }
 
         private void MenuWidgetSnap_Click(object sender, RoutedEventArgs e)
@@ -799,6 +820,8 @@ namespace SystemCoreMonitor.UI
             }
 
             _timer.Stop();
+            _widgetFlyout?.AllowClose();
+            _widgetFlyout?.Close();
             _trayManager.Dispose();
             _accelEngine.Dispose();
         }

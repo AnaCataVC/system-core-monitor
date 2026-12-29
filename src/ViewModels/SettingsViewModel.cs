@@ -43,6 +43,44 @@ namespace SystemCoreMonitor.ViewModels
         public string BtnUnregisterWidgetsText => LocalizationManager.Get("BtnUnregisterWidgets");
         public string BtnOpenWidgetsBoardText => LocalizationManager.Get("BtnOpenWidgetsBoard");
 
+        // Mini Widget & Tray Customization
+        public string TitleMiniWidget => LocalizationManager.Get("SettingsMiniWidgetTitle");
+        public string DescMiniWidget => LocalizationManager.Get("SettingsMiniWidgetDesc");
+        public string TrayClickLabel => LocalizationManager.Get("SettingsTrayClickLabel");
+        public string TrayClickWidgetText => LocalizationManager.Get("SettingsTrayClickWidget");
+        public string TrayClickDashboardText => LocalizationManager.Get("SettingsTrayClickDashboard");
+        public string WidgetLayoutLabel => LocalizationManager.Get("SettingsWidgetLayoutLabel");
+        public string WidgetLayoutAutoText => LocalizationManager.Get("WidgetLayoutAuto");
+        public string WidgetLayoutHorizontalText => LocalizationManager.Get("WidgetLayoutHorizontal");
+        public string WidgetLayoutGridText => LocalizationManager.Get("WidgetLayoutGrid");
+        public string WidgetLayoutVerticalText => LocalizationManager.Get("WidgetLayoutVertical");
+        public string WidgetMetricsLabel => LocalizationManager.Get("SettingsWidgetMetricsLabel");
+        public string WidgetMetricNetText => LocalizationManager.Get("WidgetMetricNetLabel");
+        public string WidgetMetricDiskText => LocalizationManager.Get("WidgetMetricDiskLabel");
+        public string WidgetMetricAiText => LocalizationManager.Get("WidgetMetricAiLabel");
+        public string WidgetBehaviorLabel => LocalizationManager.Get("SettingsWidgetBehaviorLabel");
+        public string WidgetAutoHideText => LocalizationManager.Get("WidgetAutoHide");
+        public string WidgetPinnedText => LocalizationManager.Get("SettingsWidgetPinned");
+
+        public bool IsTrayClickWidget => string.Equals(Config.TrayClickAction, "Widget", StringComparison.OrdinalIgnoreCase);
+        public bool IsTrayClickDashboard => !IsTrayClickWidget;
+        public bool IsWidgetLayoutAuto => string.IsNullOrEmpty(Config.WidgetLayout) || Config.WidgetLayout == "Auto";
+        public bool IsWidgetLayoutHorizontal => Config.WidgetLayout == "Horizontal";
+        public bool IsWidgetLayoutGrid => Config.WidgetLayout == "Grid";
+        public bool IsWidgetLayoutVertical => Config.WidgetLayout == "Vertical";
+        public bool WidgetShowCpu => Config.WidgetShowCpu;
+        public bool WidgetShowRam => Config.WidgetShowRam;
+        public bool WidgetShowGpu => Config.WidgetShowGpu;
+        public bool WidgetShowNpu => Config.WidgetShowNpu;
+        public bool WidgetShowNet => Config.WidgetShowNet;
+        public bool WidgetShowDisk => Config.WidgetShowDisk;
+        public bool WidgetShowAiAgents => Config.WidgetShowAiAgents;
+        public bool WidgetAutoHide => Config.WidgetAutoHide;
+        public bool WidgetPinned => Config.WidgetPinned;
+        public bool IsWidgetOpacity80 => Math.Abs(Config.WidgetOpacity - 0.80) < 0.05;
+        public bool IsWidgetOpacity90 => Math.Abs(Config.WidgetOpacity - 0.90) < 0.05;
+        public bool IsWidgetOpacity100 => Config.WidgetOpacity >= 0.96;
+
         public string TitleBehavior => LocalizationManager.Get("SettingsBehaviorTitle");
         public string DescBehavior => LocalizationManager.Get("SettingsBehaviorDesc");
         public string MinToTrayText => LocalizationManager.Get("SettingsMinToTray");
@@ -86,6 +124,12 @@ namespace SystemCoreMonitor.ViewModels
         public RelayCommand ToggleMinimizeToTrayCommand { get; }
         public RelayCommand ToggleCloseToTrayCommand { get; }
         public RelayCommand ToggleRunAtStartupCommand { get; }
+        public RelayCommand<string> SetTrayClickActionCommand { get; }
+        public RelayCommand<string> SetWidgetLayoutCommand { get; }
+        public RelayCommand<string> ToggleWidgetMetricCommand { get; }
+        public RelayCommand ToggleWidgetAutoHideCommand { get; }
+        public RelayCommand ToggleWidgetPinnedCommand { get; }
+        public RelayCommand<string> SetWidgetOpacityCommand { get; }
         public AsyncRelayCommand RegisterWidgetsCommand { get; }
         public AsyncRelayCommand UnregisterWidgetsCommand { get; }
         public RelayCommand OpenWidgetsBoardCommand { get; }
@@ -96,6 +140,7 @@ namespace SystemCoreMonitor.ViewModels
         public event Action<int>? IntervalChanged;
         public event Action<int>? RetentionChanged;
         public event Action<bool, bool, bool>? BehaviorChanged;
+        public event Action<AppConfig>? WidgetConfigChanged;
         public event Action<string, Models.NotificationType>? ShowToastRequested;
 
         public SettingsViewModel()
@@ -181,6 +226,56 @@ namespace SystemCoreMonitor.ViewModels
                 SaveAndNotifyBehavior(nameof(RunAtStartup));
             });
 
+            SetTrayClickActionCommand = new RelayCommand<string>(action =>
+            {
+                if (string.IsNullOrEmpty(action)) return;
+                Config.TrayClickAction = action;
+                SaveAndNotifyWidgetConfig();
+            });
+
+            SetWidgetLayoutCommand = new RelayCommand<string>(layout =>
+            {
+                if (string.IsNullOrEmpty(layout)) return;
+                Config.WidgetLayout = layout;
+                SaveAndNotifyWidgetConfig();
+            });
+
+            ToggleWidgetMetricCommand = new RelayCommand<string>(metric =>
+            {
+                switch (metric)
+                {
+                    case "Cpu": Config.WidgetShowCpu = !Config.WidgetShowCpu; break;
+                    case "Ram": Config.WidgetShowRam = !Config.WidgetShowRam; break;
+                    case "Gpu": Config.WidgetShowGpu = !Config.WidgetShowGpu; break;
+                    case "Npu": Config.WidgetShowNpu = !Config.WidgetShowNpu; break;
+                    case "Net": Config.WidgetShowNet = !Config.WidgetShowNet; break;
+                    case "Disk": Config.WidgetShowDisk = !Config.WidgetShowDisk; break;
+                    case "AiAgents": Config.WidgetShowAiAgents = !Config.WidgetShowAiAgents; break;
+                }
+                SaveAndNotifyWidgetConfig();
+            });
+
+            ToggleWidgetAutoHideCommand = new RelayCommand(() =>
+            {
+                Config.WidgetAutoHide = !Config.WidgetAutoHide;
+                SaveAndNotifyWidgetConfig();
+            });
+
+            ToggleWidgetPinnedCommand = new RelayCommand(() =>
+            {
+                Config.WidgetPinned = !Config.WidgetPinned;
+                SaveAndNotifyWidgetConfig();
+            });
+
+            SetWidgetOpacityCommand = new RelayCommand<string>(val =>
+            {
+                if (double.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double op))
+                {
+                    Config.WidgetOpacity = Math.Clamp(op, 0.75, 1.0);
+                    SaveAndNotifyWidgetConfig();
+                }
+            });
+
             RegisterWidgetsCommand = new AsyncRelayCommand(async () =>
             {
                 string baseDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
@@ -239,6 +334,42 @@ namespace SystemCoreMonitor.ViewModels
             OnPropertyChanged(nameof(Config));
             OnPropertyChanged(propertyName);
             BehaviorChanged?.Invoke(Config.MinimizeToTray, Config.CloseToTray, Config.RunAtStartup);
+        }
+
+        public void ReloadWidgetState(AppConfig updated)
+        {
+            _config = updated;
+            NotifyAllWidgetProperties();
+        }
+
+        private void SaveAndNotifyWidgetConfig()
+        {
+            ConfigManager.Save(Config);
+            NotifyAllWidgetProperties();
+            WidgetConfigChanged?.Invoke(Config);
+        }
+
+        private void NotifyAllWidgetProperties()
+        {
+            OnPropertyChanged(nameof(Config));
+            OnPropertyChanged(nameof(IsTrayClickWidget));
+            OnPropertyChanged(nameof(IsTrayClickDashboard));
+            OnPropertyChanged(nameof(IsWidgetLayoutAuto));
+            OnPropertyChanged(nameof(IsWidgetLayoutHorizontal));
+            OnPropertyChanged(nameof(IsWidgetLayoutGrid));
+            OnPropertyChanged(nameof(IsWidgetLayoutVertical));
+            OnPropertyChanged(nameof(WidgetShowCpu));
+            OnPropertyChanged(nameof(WidgetShowRam));
+            OnPropertyChanged(nameof(WidgetShowGpu));
+            OnPropertyChanged(nameof(WidgetShowNpu));
+            OnPropertyChanged(nameof(WidgetShowNet));
+            OnPropertyChanged(nameof(WidgetShowDisk));
+            OnPropertyChanged(nameof(WidgetShowAiAgents));
+            OnPropertyChanged(nameof(WidgetAutoHide));
+            OnPropertyChanged(nameof(WidgetPinned));
+            OnPropertyChanged(nameof(IsWidgetOpacity80));
+            OnPropertyChanged(nameof(IsWidgetOpacity90));
+            OnPropertyChanged(nameof(IsWidgetOpacity100));
         }
     }
 }
