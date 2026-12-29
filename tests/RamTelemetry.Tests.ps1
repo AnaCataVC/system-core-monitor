@@ -112,6 +112,19 @@ Assert-Test "MemoryOptimizer: Protects system/shell exclusions and collects fore
     $blockedTrim = [SystemCoreMonitor.Core.MemoryOptimizer]::TrimProcessWorkingSet(4, "system", [ref]$freed, [ref]$err)
     if ($blockedTrim -eq $true) { return $false }
 
+    # Verify fail-closed PID-reuse guard when expectedStartTime does not match live process
+    $selfForReuse = [System.Diagnostics.Process]::GetCurrentProcess()
+    try {
+        $staleStart = $selfForReuse.StartTime.AddHours(-2)
+        $blockedReuse = [SystemCoreMonitor.Core.MemoryOptimizer]::TrimProcessWorkingSet($selfForReuse.Id, $selfForReuse.ProcessName, [ref]$freed, [ref]$err, $staleStart)
+        if ($blockedReuse -eq $true) {
+            Write-Host "         -> Stale expectedStartTime was not rejected" -ForegroundColor Gray
+            return $false
+        }
+    } finally {
+        $selfForReuse.Dispose()
+    }
+
     # Verify Session 0 guard on a live Session 0 PID > 4
     $sess0Proc = Get-Process | Where-Object { $_.Id -gt 4 -and $_.SessionId -eq 0 -and -not [SystemCoreMonitor.Core.MemoryOptimizer]::IsTrimExcluded($_.ProcessName) } | Select-Object -First 1
     if ($null -ne $sess0Proc) {

@@ -257,10 +257,10 @@ namespace SystemCoreMonitor.Core
                 return false;
             }
 
-            if (expectedStartTime != default)
+            if (expectedStartTime != DateTime.MinValue)
             {
                 DateTime liveStart = ProcessManager.TryGetStartTime(pid);
-                if (liveStart != DateTime.MinValue && liveStart != expectedStartTime)
+                if (liveStart != expectedStartTime)
                 {
                     errorMessage = isEs
                         ? $"El PID {pid} ya no corresponde al proceso seleccionado '{processName}'."

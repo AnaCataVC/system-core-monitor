@@ -11,20 +11,28 @@ namespace SystemCoreMonitor.UI
         private readonly int _pid;
         private readonly string _processName;
         private readonly double _ramPercent;
+        private readonly DateTime _expectedStartTime;
         private ProcessDetailedInfo _info;
 
-        public ProcessDetailsWindow(int pid, string processName, double ramPercent = 0.0)
+        public ProcessDetailsWindow(int pid, string processName, double ramPercent = 0.0, DateTime expectedStartTime = default)
         {
             InitializeComponent();
             _pid = pid;
             _processName = processName;
             _ramPercent = ramPercent;
+            _expectedStartTime = expectedStartTime != DateTime.MinValue
+                ? expectedStartTime
+                : ProcessManager.TryGetStartTime(pid);
 
             Loaded += (s, e) => LoadProcessDetails();
         }
 
         public ProcessDetailsWindow(ProcessMetric metric)
-            : this(metric != null ? metric.Id : 0, metric != null ? metric.Name : string.Empty, metric != null ? metric.MemoryPercent : 0.0)
+            : this(
+                metric != null ? metric.Id : 0,
+                metric != null ? metric.Name : string.Empty,
+                metric != null ? metric.MemoryPercent : 0.0,
+                metric != null ? metric.StartTime : default)
         {
         }
 
@@ -173,7 +181,7 @@ namespace SystemCoreMonitor.UI
         {
             if (_info == null || _info.IsProtected) return;
 
-            if (MemoryOptimizer.TrimProcessWorkingSet(_info.Id, _info.Name, out double freedMB, out string err))
+            if (MemoryOptimizer.TrimProcessWorkingSet(_info.Id, _info.Name, out double freedMB, out string err, _expectedStartTime))
             {
                 LoadProcessDetails();
                 string msg = freedMB >= 0.5
