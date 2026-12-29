@@ -23,6 +23,9 @@ namespace SystemCoreMonitor.Core
         /// <summary>Whether to sample GPU and NPU hardware accelerator engines. Can be disabled to save CPU cycles.</summary>
         public bool EnableAcceleratorsMonitoring { get; set; } = true;
 
+        /// <summary>Optional physical RAM percentage threshold (0 = off, 85/90/95 = enabled) for background auto-trimming with cooldown.</summary>
+        public int AutoOptimizeRamThresholdPercent { get; set; } = 0;
+
         /// <summary>Action on left-clicking the system tray icon: "Widget" (flyout) or "Dashboard" (main window).</summary>
         public string TrayClickAction { get; set; } = "Widget";
 

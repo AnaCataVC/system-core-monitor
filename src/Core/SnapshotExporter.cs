@@ -43,7 +43,14 @@ namespace SystemCoreMonitor.Core
             if (npu != null && npu.IsPresent)
                 sb.AppendLine(string.Format("- **NPU Load:** `{0:N1}%` (Status: `{1}`)", npu.LoadPercent, npu.Status));
             if (mem != null)
-                sb.AppendLine(string.Format("- **Memory (RAM):** `{0:N1} GB / {1:N1} GB` ({2:N0}% used)", mem.UsedGB, mem.TotalGB, mem.LoadPercent));
+            {
+                sb.AppendLine(string.Format("- **Memory (RAM):** `{0:N1} GB / {1:N1} GB` ({2:N1}% used, `{3:N1} GB` free)", mem.UsedGB, mem.TotalGB, mem.LoadPercent, mem.FreeGB));
+                if (mem.CommitLimitGB > 0)
+                {
+                    sb.AppendLine(string.Format("- **Memory Breakdown:** Commit `{0:N1} / {1:N1} GB` ({2:N1}%, Peak `{3:N1} GB`) | Cache/Standby `{4:N1} GB` | Kernel Pool `{5:N0} MB` (Paged `{6:N0} MB`, Non-paged `{7:N0} MB`)",
+                        mem.CommitUsedGB, mem.CommitLimitGB, mem.CommitPercent, mem.CommitPeakGB, mem.CachedGB, mem.KernelPoolMB, mem.KernelPagedMB, mem.KernelNonPagedMB));
+                }
+            }
             if (net != null)
                 sb.AppendLine(string.Format("- **Network I/O:** `↓ {0} | ↑ {1}` (Ping: `{2}` to DNS)", net.DownloadDisplay, net.UploadDisplay, net.PingDisplay));
             sb.AppendLine();
@@ -64,12 +71,12 @@ namespace SystemCoreMonitor.Core
             sb.AppendLine("## 4. Top Memory Consuming Processes");
             if (procs != null && procs.Count > 0)
             {
-                sb.AppendLine("| PID | Process Name | Working Set (MB) | RAM Share (%) | Threads |");
-                sb.AppendLine("| :--- | :--- | :--- | :--- | :--- |");
+                sb.AppendLine("| PID | Process Name | Working Set (MB) | Private Commit (MB) | RAM Share (%) | Threads |");
+                sb.AppendLine("| :--- | :--- | :--- | :--- | :--- | :--- |");
                 foreach (var p in procs)
                 {
-                    sb.AppendLine(string.Format("| `{0}` | **{1}** | {2:N1} MB | {3:N1}% | {4} |",
-                        p.Id, p.Name, p.MemoryMB, p.MemoryPercent, p.Threads));
+                    sb.AppendLine(string.Format("| `{0}` | **{1}** | {2:N1} MB | {3:N1} MB | {4:N1}% | {5} |",
+                        p.Id, p.Name, p.MemoryMB, p.PrivateMemoryMB, p.MemoryPercent, p.Threads));
                 }
             }
             sb.AppendLine();

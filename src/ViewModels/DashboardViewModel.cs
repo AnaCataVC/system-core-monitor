@@ -71,6 +71,7 @@ namespace SystemCoreMonitor.ViewModels
         public event Action<string, NotificationType>? ShowToastRequested;
         public event Action<string>? ShowProgressRequested;
         public event Func<Task<bool>>? CopySnapshotRequested;
+        public event Func<Task>? RefreshTelemetryRequested;
 
         public string TrimRamText => LocalizationManager.Get("TrimRam");
         public string TrimRamTooltip => LocalizationManager.Get("TrimRamTooltip");
@@ -84,6 +85,9 @@ namespace SystemCoreMonitor.ViewModels
         public string PlanHighPerfText => LocalizationManager.Get("PowerPlanHighPerf");
         public string CpuTitleText => LocalizationManager.Get("DashCpuTitle");
         public string RamTitleText => LocalizationManager.Get("DashRamTitle");
+        public string RamCommitLabelText => LocalizationManager.Get("DashRamCommitLabel");
+        public string RamCacheLabelText => LocalizationManager.Get("DashRamCacheLabel");
+        public string RamKernelLabelText => LocalizationManager.Get("DashRamKernelLabel");
         public string GpuTitleText => LocalizationManager.Get("DashGpuTitle");
         public string NetTitleText => LocalizationManager.Get("DashNetTitle");
         public string VramLabelText => LocalizationManager.Get("DashVramLabel");
@@ -101,10 +105,30 @@ namespace SystemCoreMonitor.ViewModels
 
             OptimizeMemoryCommand = new AsyncRelayCommand(async () =>
             {
+                if (MemoryOptimizer.IsOptimizationRunning) return;
+
                 ShowProgressRequested?.Invoke(LocalizationManager.Get("ActionOptimizingRam"));
-                int trimmed = 0;
-                double freedMB = await Task.Run(() => MemoryOptimizer.OptimizeWorkingSet(out trimmed));
-                ShowToastRequested?.Invoke(string.Format(LocalizationManager.Get("ToastMemoryOptimized"), freedMB, trimmed), NotificationType.Success);
+                var result = await Task.Run(() => MemoryOptimizer.OptimizeMemoryDetailed());
+                if (result.SkippedBusy)
+                {
+                    ShowToastRequested?.Invoke(
+                        string.Format(LocalizationManager.Get("ToastMemoryAlreadyOptimal"), 0, Memory.LoadPercent),
+                        NotificationType.Info);
+                    return;
+                }
+
+                if (RefreshTelemetryRequested != null)
+                {
+                    await RefreshTelemetryRequested.Invoke();
+                }
+
+                string toast = result.FreedMB >= 1.0
+                    ? string.Format(LocalizationManager.Get("ToastMemoryOptimizedDetailed"),
+                        result.FreedMB, result.BeforeLoadPercent, result.AfterLoadPercent, result.ProcessesTrimmed)
+                    : string.Format(LocalizationManager.Get("ToastMemoryAlreadyOptimal"),
+                        result.ProcessesTrimmed, result.AfterLoadPercent);
+
+                ShowToastRequested?.Invoke(toast, NotificationType.Success);
             });
 
             CleanTempCommand = new AsyncRelayCommand(async () =>

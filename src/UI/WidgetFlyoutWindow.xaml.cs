@@ -481,6 +481,7 @@ namespace SystemCoreMonitor.UI
                         tile.Bar.Value = Math.Clamp(_lastMem.LoadPercent, 0, 100);
                         ApplyThresholdColor(tile, _lastMem.LoadPercent);
                         SetSubtitle(tile, showSubtitle ? $"{_lastMem.UsedGB:F1}/{_lastMem.TotalGB:F0} GB" : string.Empty);
+                        tile.Root.ToolTip = $"{_lastMem.UsageBreakdown}\nCommit: {_lastMem.CommitDisplay}  •  Cache: {_lastMem.CachedDisplay}";
                     }
                     break;
 

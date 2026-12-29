@@ -30,6 +30,51 @@ namespace SystemCoreMonitor.Core
                 new MEMORYSTATUSEX { dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };
         }
 
+        /// <summary>
+        /// Win32 PERFORMANCE_INFORMATION structure for K32GetPerformanceInfo.
+        /// Stack-allocated blittable struct (zero GC allocations) providing system commit,
+        /// standby/file cache, and kernel paged/non-paged pool page counts.
+        /// </summary>
+        [StructLayout(LayoutKind.Sequential)]
+        public struct PERFORMANCE_INFORMATION
+        {
+            public uint cb;
+            public nuint CommitTotal;
+            public nuint CommitLimit;
+            public nuint CommitPeak;
+            public nuint PhysicalTotal;
+            public nuint PhysicalAvailable;
+            public nuint SystemCache;
+            public nuint KernelTotal;
+            public nuint KernelPaged;
+            public nuint KernelNonpaged;
+            public nuint PageSize;
+            public uint HandleCount;
+            public uint ProcessCount;
+            public uint ThreadCount;
+
+            public static PERFORMANCE_INFORMATION Create() =>
+                new PERFORMANCE_INFORMATION { cb = (uint)Marshal.SizeOf<PERFORMANCE_INFORMATION>() };
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct PROCESS_MEMORY_COUNTERS
+        {
+            public uint cb;
+            public uint PageFaultCount;
+            public nuint PeakWorkingSetSize;
+            public nuint WorkingSetSize;
+            public nuint QuotaPeakPagedPoolUsage;
+            public nuint QuotaPagedPoolUsage;
+            public nuint QuotaPeakNonPagedPoolUsage;
+            public nuint QuotaNonPagedPoolUsage;
+            public nuint PagefileUsage;
+            public nuint PeakPagefileUsage;
+
+            public static PROCESS_MEMORY_COUNTERS Create() =>
+                new PROCESS_MEMORY_COUNTERS { cb = (uint)Marshal.SizeOf<PROCESS_MEMORY_COUNTERS>() };
+        }
+
         [StructLayout(LayoutKind.Sequential)]
         public struct SYSTEM_POWER_STATUS
         {
@@ -56,6 +101,22 @@ namespace SystemCoreMonitor.Core
         [DllImport("kernel32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
+
+        [DllImport("kernel32.dll", SetLastError = true, EntryPoint = "K32GetPerformanceInfo")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool GetPerformanceInfo(ref PERFORMANCE_INFORMATION pPerformanceInformation, uint cb);
+
+        [DllImport("kernel32.dll", SetLastError = true, EntryPoint = "K32EmptyWorkingSet")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool EmptyWorkingSet(IntPtr hProcess);
+
+        [DllImport("kernel32.dll", SetLastError = true, EntryPoint = "K32GetProcessMemoryInfo")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool GetProcessMemoryInfo(IntPtr hProcess, out PROCESS_MEMORY_COUNTERS ppsmemCounters, uint cb);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool ProcessIdToSessionId(uint dwProcessId, out uint pSessionId);
 
         [DllImport("kernel32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
@@ -244,6 +305,12 @@ namespace SystemCoreMonitor.Core
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool IsHungAppWindow(IntPtr hWnd);
 
+        [DllImport("user32.dll")]
+        public static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
         [DllImport("kernel32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool SetProcessWorkingSetSize(
@@ -257,8 +324,10 @@ namespace SystemCoreMonitor.Core
         // These blittable-primitive signatures are safe for LibraryImport source generation.
 
         public const uint PROCESS_TERMINATE = 0x0001;
-        public const uint PROCESS_SUSPEND_RESUME = 0x0800;
+        public const uint PROCESS_SET_QUOTA = 0x0100;
         public const uint PROCESS_SET_INFORMATION = 0x0200;
+        public const uint PROCESS_QUERY_INFORMATION = 0x0400;
+        public const uint PROCESS_SUSPEND_RESUME = 0x0800;
         public const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
 
         public const int STATUS_SUCCESS = 0x00000000;

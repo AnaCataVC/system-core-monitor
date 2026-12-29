@@ -37,15 +37,41 @@ namespace SystemCoreMonitor.Models
         public double TotalGB { get; set; }
         public double UsedGB { get; set; }
         public double FreeGB { get; set; }
+        public double CachedGB { get; set; }
+        public double CommitUsedGB { get; set; }
+        public double CommitLimitGB { get; set; }
+        public double CommitPeakGB { get; set; }
+        public double CommitPercent { get; set; }
         public double PageFileTotalGB { get; set; }
         public double PageFileUsedGB { get; set; }
+        public double KernelPoolMB { get; set; }
+        public double KernelPagedMB { get; set; }
+        public double KernelNonPagedMB { get; set; }
         public string Status { get; set; }
+        public List<double> HistoryLoads { get; set; }
+
         public string MemoryDisplay => string.Format("{0:N1}%", LoadPercent);
         public string DetailDisplay => string.Format("{0:N1} GB / {1:N1} GB", UsedGB, TotalGB);
+        public string UsageBreakdown => SystemCoreMonitor.Core.LocalizationManager.CurrentLanguage == "en"
+            ? string.Format("{0:N1} / {1:N1} GB Used • {2:N1} GB Free", UsedGB, TotalGB, FreeGB)
+            : string.Format("{0:N1} / {1:N1} GB Usado • {2:N1} GB Libre", UsedGB, TotalGB, FreeGB);
+
+        public string CommitDisplay => CommitLimitGB > 0
+            ? string.Format("{0:N1}/{1:N1} GB ({2:F0}%)", CommitUsedGB, CommitLimitGB, CommitPercent)
+            : "N/A";
+        public string CachedDisplay => string.Format("{0:N1} GB", CachedGB);
+        public string KernelPoolDisplay => KernelPoolMB >= 1024.0
+            ? string.Format("{0:N2} GB", KernelPoolMB / 1024.0)
+            : string.Format("{0:F0} MB", KernelPoolMB);
+        public string KernelPoolTooltip => SystemCoreMonitor.Core.LocalizationManager.CurrentLanguage == "en"
+            ? string.Format("Kernel Pool — Paged: {0:N0} MB • Non-paged: {1:N0} MB", KernelPagedMB, KernelNonPagedMB)
+            : string.Format("Pool del Kernel — Paginado: {0:N0} MB • No paginado: {1:N0} MB", KernelPagedMB, KernelNonPagedMB);
+        public bool IsHighCommitPressure => CommitPercent >= 85.0;
 
         public MemoryMetric()
         {
             Status = "Ok";
+            HistoryLoads = new List<double>();
         }
     }
 
@@ -195,6 +221,7 @@ namespace SystemCoreMonitor.Models
         public double CpuPercent { get; set; }
         public string CpuDisplay { get; set; }
         public double MemoryMB { get; set; }
+        public double PrivateMemoryMB { get; set; }
         public string MemoryDisplay { get; set; }
         public double MemoryPercent { get; set; }
         public int Threads { get; set; }
@@ -202,6 +229,12 @@ namespace SystemCoreMonitor.Models
         public bool IsHeavyConsumer { get; set; }
         public bool IsResponding { get; set; }
         public string PriorityClass { get; set; }
+
+        public string RamBadgeDisplay => string.Format("RAM: {0}", SystemCoreMonitor.Core.MetricFormatting.FormatMegabytesCompact(MemoryMB));
+
+        public string MemoryTooltip => SystemCoreMonitor.Core.LocalizationManager.CurrentLanguage == "en"
+            ? string.Format("Physical Working Set: {0:N1} MB ({1:N1}%)\nPrivate Committed: {2:N1} MB", MemoryMB, MemoryPercent, PrivateMemoryMB)
+            : string.Format("RAM Física (Working Set): {0:N1} MB ({1:N1}%)\nMemoria Privada (Commit): {2:N1} MB", MemoryMB, MemoryPercent, PrivateMemoryMB);
 
         public string DisplayTitle
         {

@@ -310,6 +310,84 @@
                 </StackPanel>
             </Border>
 
+            <!-- Smart Automatic RAM Optimization Card -->
+            <Border Style="{StaticResource BentoCardStyle}" Padding="18,14" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{Binding TitleAutoRam}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{Binding DescAutoRam}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+
+                    <WrapPanel Orientation="Horizontal">
+                        <!-- Off -->
+                        <Button Command="{Binding SetAutoRamThresholdCommand}" CommandParameter="0" Margin="0,0,8,6" Padding="14,7">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsAutoRamOff}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentRam}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentRam}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding AutoRamOffText}" FontSize="12.5" FontWeight="SemiBold"/>
+                        </Button>
+
+                        <!-- 85% -->
+                        <Button Command="{Binding SetAutoRamThresholdCommand}" CommandParameter="85" Margin="0,0,8,6" Padding="14,7">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsAutoRam85}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentRam}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentRam}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding AutoRam85Text}" FontSize="12.5" FontWeight="SemiBold"/>
+                        </Button>
+
+                        <!-- 90% -->
+                        <Button Command="{Binding SetAutoRamThresholdCommand}" CommandParameter="90" Margin="0,0,8,6" Padding="14,7">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsAutoRam90}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentRam}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentRam}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding AutoRam90Text}" FontSize="12.5" FontWeight="SemiBold"/>
+                        </Button>
+
+                        <!-- 95% -->
+                        <Button Command="{Binding SetAutoRamThresholdCommand}" CommandParameter="95" Margin="0,0,8,6" Padding="14,7">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PillActionButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsAutoRam95}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BgControlActive}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentRam}"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentRam}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="{Binding AutoRam95Text}" FontSize="12.5" FontWeight="SemiBold"/>
+                        </Button>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
             <!-- Hardware Accelerators Monitoring Card -->
             <Border Style="{StaticResource BentoCardStyle}" Padding="18,14" Margin="0,0,0,12">
                 <StackPanel>

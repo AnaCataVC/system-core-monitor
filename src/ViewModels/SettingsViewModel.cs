@@ -30,6 +30,13 @@ namespace SystemCoreMonitor.ViewModels
         public string AccelEnabledText => LocalizationManager.Get("SettingsAccelEnabled");
         public string AccelDisabledText => LocalizationManager.Get("SettingsAccelDisabled");
 
+        public string TitleAutoRam => LocalizationManager.Get("SettingsAutoRamTitle");
+        public string DescAutoRam => LocalizationManager.Get("SettingsAutoRamDesc");
+        public string AutoRamOffText => LocalizationManager.Get("SettingsAutoRamOff");
+        public string AutoRam85Text => LocalizationManager.Get("SettingsAutoRam85");
+        public string AutoRam90Text => LocalizationManager.Get("SettingsAutoRam90");
+        public string AutoRam95Text => LocalizationManager.Get("SettingsAutoRam95");
+
         public string TitleRetention => LocalizationManager.Get("SettingsRetentionTitle");
         public string DescRetention => LocalizationManager.Get("SettingsRetentionDesc");
         public string Retention3dText => LocalizationManager.Get("SettingsRetention3d");
@@ -109,6 +116,12 @@ namespace SystemCoreMonitor.ViewModels
         public bool CloseToTray => Config.CloseToTray;
         public bool RunAtStartup => Config.RunAtStartup;
 
+        public int CurrentAutoRamThreshold => Config.AutoOptimizeRamThresholdPercent;
+        public bool IsAutoRamOff => Config.AutoOptimizeRamThresholdPercent <= 0;
+        public bool IsAutoRam85 => Config.AutoOptimizeRamThresholdPercent == 85;
+        public bool IsAutoRam90 => Config.AutoOptimizeRamThresholdPercent == 90;
+        public bool IsAutoRam95 => Config.AutoOptimizeRamThresholdPercent == 95;
+
         public int CurrentRetention => Config.TranscriptRetentionDays;
         public bool IsRetention3d => Config.TranscriptRetentionDays == 3;
         public bool IsRetention7d => Config.TranscriptRetentionDays == 7;
@@ -118,6 +131,7 @@ namespace SystemCoreMonitor.ViewModels
         public RelayCommand<string> SetThemeCommand { get; }
         public RelayCommand<string> SetLanguageCommand { get; }
         public RelayCommand<object> SetIntervalCommand { get; }
+        public RelayCommand<object> SetAutoRamThresholdCommand { get; }
         public RelayCommand<object> SetRetentionCommand { get; }
         public RelayCommand EnableAcceleratorsCommand { get; }
         public RelayCommand DisableAcceleratorsCommand { get; }
@@ -138,6 +152,7 @@ namespace SystemCoreMonitor.ViewModels
         public event Action<string>? LanguageChanged;
         public event Action<bool>? AcceleratorsMonitoringChanged;
         public event Action<int>? IntervalChanged;
+        public event Action<int>? AutoRamThresholdChanged;
         public event Action<int>? RetentionChanged;
         public event Action<bool, bool, bool>? BehaviorChanged;
         public event Action<AppConfig>? WidgetConfigChanged;
@@ -203,6 +218,24 @@ namespace SystemCoreMonitor.ViewModels
                 OnPropertyChanged(nameof(IsRetention7d));
                 OnPropertyChanged(nameof(IsRetention14d));
                 OnPropertyChanged(nameof(IsRetention30d));
+            });
+
+            SetAutoRamThresholdCommand = new RelayCommand<object>(param =>
+            {
+                int threshold = 0;
+                if (param is int t) threshold = t;
+                else if (param != null && int.TryParse(param.ToString(), out int parsed)) threshold = parsed;
+
+                if (threshold < 0) threshold = 0;
+                Config.AutoOptimizeRamThresholdPercent = threshold;
+                ConfigManager.Save(Config);
+                AutoRamThresholdChanged?.Invoke(threshold);
+                OnPropertyChanged(nameof(Config));
+                OnPropertyChanged(nameof(CurrentAutoRamThreshold));
+                OnPropertyChanged(nameof(IsAutoRamOff));
+                OnPropertyChanged(nameof(IsAutoRam85));
+                OnPropertyChanged(nameof(IsAutoRam90));
+                OnPropertyChanged(nameof(IsAutoRam95));
             });
 
             EnableAcceleratorsCommand = new RelayCommand(() => SetAcceleratorsMonitoring(true));

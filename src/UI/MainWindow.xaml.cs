@@ -41,6 +41,9 @@ namespace SystemCoreMonitor.UI
         private AppConfig _config = new();
         private DispatcherTimer? _toastTimer;
 
+        private static readonly TimeSpan AutoRamCooldown = TimeSpan.FromMinutes(5);
+        private DateTime _lastAutoRamOptimizeUtc = DateTime.MinValue;
+
         private bool _isClosing = false;
         private bool _isSampling = false;
         private bool _resampleRequested = false;
@@ -79,8 +82,10 @@ namespace SystemCoreMonitor.UI
             _viewModel.Dashboard.ShowToastRequested += (msg, type) => ShowToast(msg, type);
             _viewModel.Dashboard.ShowProgressRequested += msg => ShowToast(msg, NotificationType.InProgress);
             _viewModel.Dashboard.CopySnapshotRequested += CaptureAndCopySnapshotAsync;
+            _viewModel.Dashboard.RefreshTelemetryRequested += () => SampleTelemetryTickAsync();
 
             _viewModel.Processes.ShowToastRequested += (msg, type) => ShowToast(msg, type);
+            _viewModel.Processes.RefreshTelemetryRequested += () => SampleTelemetryTickAsync();
 
             _viewModel.AiAgents.ShowToastRequested += (msg, type) => ShowToast(msg, type);
             _viewModel.AiAgents.ShowProgressRequested += msg => ShowToast(msg, NotificationType.InProgress);
@@ -169,6 +174,16 @@ namespace SystemCoreMonitor.UI
                 string msg = isEs
                     ? $"Periodo de retención IA: {days} días"
                     : $"AI transcript retention period: {days} days";
+                ShowToast(msg, NotificationType.Info);
+            };
+
+            _viewModel.Settings.AutoRamThresholdChanged += threshold =>
+            {
+                _config.AutoOptimizeRamThresholdPercent = threshold;
+                bool isEs = LocalizationManager.CurrentLanguage == "es";
+                string msg = threshold <= 0
+                    ? (isEs ? "Auto-optimización de RAM desactivada" : "Automatic RAM optimization disabled")
+                    : (isEs ? $"Auto-optimización de RAM activada al superar {threshold}%" : $"Automatic RAM optimization enabled above {threshold}%");
                 ShowToast(msg, NotificationType.Info);
             };
 
@@ -450,7 +465,8 @@ namespace SystemCoreMonitor.UI
                 {
                     var trayCpu = await Task.Run(() => _cpu.Sample());
                     var trayMem = await Task.Run(() => _mem.Sample());
-                    _trayManager.UpdateTooltip($"System Core Monitor\nCPU: {trayCpu.LoadPercent:F0}% | RAM: {trayMem.LoadPercent:F0}%");
+                    _trayManager.UpdateTooltip($"System Core Monitor\nCPU: {trayCpu.LoadPercent:F0}% | RAM: {trayMem.LoadPercent:F0}% ({trayMem.UsedGB:N1}/{trayMem.TotalGB:N1} GB)");
+                    TryTriggerAutoRamOptimization(trayMem);
                     return;
                 }
 
@@ -543,7 +559,8 @@ namespace SystemCoreMonitor.UI
                 TxtUptime.Text = $"Uptime: {HardwareCollector.GetUptimeDisplay()}";
 
                 string trayGpuText = needsAccelerators ? $" | GPU: {gpu.LoadPercent:F0}%" : "";
-                _trayManager.UpdateTooltip($"System Core Monitor\nCPU: {cpu.LoadPercent:F0}% | RAM: {mem.LoadPercent:F0}%{trayGpuText}");
+                _trayManager.UpdateTooltip($"System Core Monitor\nCPU: {cpu.LoadPercent:F0}% | RAM: {mem.LoadPercent:F0}% ({mem.UsedGB:N1}/{mem.TotalGB:N1} GB){trayGpuText}");
+                TryTriggerAutoRamOptimization(mem);
             }
             catch (Exception ex)
             {
@@ -557,6 +574,40 @@ namespace SystemCoreMonitor.UI
                     _resampleRequested = false;
                     _ = SampleTelemetryTickAsync();
                 }
+            }
+        }
+
+        private void TryTriggerAutoRamOptimization(MemoryMetric? mem)
+        {
+            int threshold = _config.AutoOptimizeRamThresholdPercent;
+            if (threshold <= 0 || mem == null || mem.LoadPercent < threshold) return;
+            if (MemoryOptimizer.IsOptimizationRunning) return;
+            if (DateTime.UtcNow - _lastAutoRamOptimizeUtc < AutoRamCooldown) return;
+
+            _lastAutoRamOptimizeUtc = DateTime.UtcNow;
+            _ = RunAutoRamOptimizationAsync(threshold);
+        }
+
+        private async Task RunAutoRamOptimizationAsync(int threshold)
+        {
+            try
+            {
+                var res = await Task.Run(() => MemoryOptimizer.OptimizeMemoryDetailed());
+                if (res.SkippedBusy) return;
+
+                await SampleTelemetryTickAsync();
+
+                if (IsVisible && WindowState != WindowState.Minimized && res.FreedMB >= 1.0)
+                {
+                    ShowToast(
+                        string.Format(LocalizationManager.Get("ToastMemoryAutoOptimized"),
+                            threshold, res.FreedMB, res.BeforeLoadPercent, res.AfterLoadPercent),
+                        NotificationType.Success);
+                }
+            }
+            catch (Exception ex)
+            {
+                CrashLogger.LogException("MainWindow.RunAutoRamOptimizationAsync", ex, false);
             }
         }
 

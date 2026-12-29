@@ -9,6 +9,20 @@ namespace SystemCoreMonitor.Core
             return Math.Round(bytes / (1024.0 * 1024.0 * 1024.0), decimals);
         }
 
+        public static double BytesToMB(double bytes, int decimals = 1)
+        {
+            return Math.Round(bytes / (1024.0 * 1024.0), decimals);
+        }
+
+        public static string FormatMegabytesCompact(double megabytes)
+        {
+            if (megabytes >= 1024.0)
+            {
+                return string.Format("{0:N2} GB", megabytes / 1024.0);
+            }
+            return string.Format("{0:N0} MB", megabytes);
+        }
+
         public static string FormatBytesAuto(long bytes)
         {
             if (bytes >= 1024L * 1024L * 1024L)

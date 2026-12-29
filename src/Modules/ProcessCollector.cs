@@ -145,6 +145,9 @@ namespace SystemCoreMonitor.Modules
                         string priority = "Normal";
                         try { priority = p.PriorityClass.ToString(); } catch { }
 
+                        double privateMB = cand.MemoryMB;
+                        try { privateMB = Math.Round((double)p.PrivateMemorySize64 / (1024.0 * 1024.0), 1); } catch { }
+
                         var meta = ProcessMetadataCache.GetMetadata(cand.Id, cand.Name);
 
                         resultList.Add(new ProcessMetric
@@ -159,7 +162,8 @@ namespace SystemCoreMonitor.Modules
                             CpuPercent      = cand.CpuPercent,
                             CpuDisplay      = string.Format("{0:N1}%", cand.CpuPercent),
                             MemoryMB        = cand.MemoryMB,
-                            MemoryDisplay   = string.Format("{0:N1} MB", cand.MemoryMB),
+                            PrivateMemoryMB = privateMB,
+                            MemoryDisplay   = MetricFormatting.FormatMegabytesCompact(cand.MemoryMB),
                             MemoryPercent   = cand.MemoryPercent,
                             Threads         = threads,
                             IsProtected     = isProtected,

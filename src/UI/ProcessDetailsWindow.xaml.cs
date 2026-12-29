@@ -51,6 +51,7 @@ namespace SystemCoreMonitor.UI
             LblOpenFolder.Text = LocalizationManager.Get("ProcWinOpenFolder");
             LblSearchOnline.Text = LocalizationManager.Get("ProcWinSearchOnline");
             LblCopyDiag.Text = LocalizationManager.Get("ProcWinCopyDiag");
+            LblTrimProcessRam.Text = LocalizationManager.Get("ProcWinTrimRam");
             LblEndProcess.Text = LocalizationManager.Get("ProcWinEndProcess");
             BtnCloseBottom.Content = LocalizationManager.Get("ProcWinClose");
         }
@@ -67,6 +68,18 @@ namespace SystemCoreMonitor.UI
             TxtPublisherName.Text = !string.IsNullOrEmpty(_info.CompanyName) ? _info.CompanyName : "Unknown Publisher / Standard Executable";
             TxtPidBadge.Text = string.Format("PID: {0}", _info.Id);
             TxtArchBadge.Text = _info.Architecture;
+
+            if (_info.IsProtected || MemoryOptimizer.IsTrimExcluded(_info.Name))
+            {
+                BadgeProtected.Visibility = _info.IsProtected ? Visibility.Visible : Visibility.Collapsed;
+                BtnTrimProcessRam.IsEnabled = false;
+                BtnTrimProcessRam.Opacity = 0.45;
+            }
+            else
+            {
+                BtnTrimProcessRam.IsEnabled = true;
+                BtnTrimProcessRam.Opacity = 1.0;
+            }
 
             if (_info.IsProtected)
             {
@@ -154,6 +167,24 @@ namespace SystemCoreMonitor.UI
                 LocalizationManager.Get("ProcWinDiagCopiedTitle"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
+        }
+
+        private void BtnTrimProcessRam_Click(object sender, RoutedEventArgs e)
+        {
+            if (_info == null || _info.IsProtected) return;
+
+            if (MemoryOptimizer.TrimProcessWorkingSet(_info.Id, _info.Name, out double freedMB, out string err))
+            {
+                LoadProcessDetails();
+                string msg = freedMB >= 0.5
+                    ? string.Format(LocalizationManager.Get("ToastProcessRamTrimmed"), _info.Name, freedMB)
+                    : string.Format(LocalizationManager.Get("ToastProcessRamTrimmedMinimal"), _info.Name);
+                MessageBox.Show(msg, LocalizationManager.Get("TrimRam"), MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                MessageBox.Show(err, LocalizationManager.Get("TrimRam"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private async void BtnEndProcess_Click(object sender, RoutedEventArgs e)

@@ -155,11 +155,61 @@
                         </Grid>
 
                         <!-- Progress Bar -->
-                        <ProgressBar Style="{StaticResource PastelProgressBarStyle}" Value="{Binding Memory.LoadPercent}" Foreground="{DynamicResource AccentRam}" Height="8" Margin="0,0,0,10"/>
+                        <ProgressBar Style="{StaticResource PastelProgressBarStyle}" Value="{Binding Memory.LoadPercent}" Foreground="{DynamicResource AccentRam}" Height="8" Margin="0,0,0,8"/>
+
+                        <!-- Recent RAM load history strip -->
+                        <ItemsControl ItemsSource="{Binding Memory.HistoryLoads}" Height="16" Margin="0,0,0,6">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <ProgressBar Orientation="Vertical" Value="{Binding Mode=OneWay}" Maximum="100" Margin="1,0"
+                                                 Foreground="{DynamicResource AccentRam}" Background="#33808080"
+                                                 BorderThickness="0" ToolTip="{Binding StringFormat='{}{0:N1}%'}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Compact Commit / Cache / Kernel Pool Breakdown -->
+                        <WrapPanel Margin="0,0,0,6">
+                            <Border Background="{DynamicResource BgControl}" CornerRadius="4" Padding="6,2" Margin="0,0,6,2">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding RamCommitLabelText}" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                                    <TextBlock Text="{Binding Memory.CommitDisplay, StringFormat='{} {0}'}" FontSize="11" FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Memory.IsHighCommitPressure}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource StatusCrit}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource BgControl}" CornerRadius="4" Padding="6,2" Margin="0,0,6,2">
+                                <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondary}">
+                                    <Run Text="{Binding RamCacheLabelText, Mode=OneWay}"/>
+                                    <Run Text="{Binding Memory.CachedDisplay, StringFormat='{} {0}', Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                </TextBlock>
+                            </Border>
+                            <Border Background="{DynamicResource BgControl}" CornerRadius="4" Padding="6,2" Margin="0,0,0,2"
+                                    ToolTip="{Binding Memory.KernelPoolTooltip}">
+                                <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondary}">
+                                    <Run Text="{Binding RamKernelLabelText, Mode=OneWay}"/>
+                                    <Run Text="{Binding Memory.KernelPoolDisplay, StringFormat='{} {0}', Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                </TextBlock>
+                            </Border>
+                        </WrapPanel>
 
                         <DockPanel LastChildFill="False">
-                            <TextBlock Text="{Binding Memory.UsageBreakdown, FallbackValue='Live usage'}" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding Memory.Status}" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                            <TextBlock Text="{Binding Memory.UsageBreakdown, FallbackValue='0.0 / 0.0 GB'}" Foreground="{DynamicResource TextSecondary}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Memory.Status}" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="8,0,0,0"/>
                         </DockPanel>
                     </StackPanel>
                 </Border>

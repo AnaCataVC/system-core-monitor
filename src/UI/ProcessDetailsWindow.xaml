@@ -211,6 +211,10 @@
                                 <TextBlock Name="LblCopyDiag" Text="Copy Diagnostic" FontSize="11"/>
                             </StackPanel>
                         </Button>
+
+                        <Button Name="BtnTrimProcessRam" Style="{DynamicResource QuickActionButtonStyle}" Padding="10,6" Margin="0,0,6,0" Click="BtnTrimProcessRam_Click">
+                            <TextBlock Name="LblTrimProcessRam" Text="🧹 Trim RAM" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentMem}"/>
+                        </Button>
                     </StackPanel>
 
                     <!-- Right Actions: Kill & Close -->

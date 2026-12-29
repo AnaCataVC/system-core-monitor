@@ -195,6 +195,9 @@
                                               Command="{Binding SearchOnlineCommand}"
                                               CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <Separator/>
+                                    <MenuItem Header="{Binding MenuTrimRamText}"
+                                              Command="{Binding TrimProcessMemoryCommand}"
+                                              CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="{Binding MenuSuspendText}"
                                               Command="{Binding SuspendProcessCommand}"
                                               CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
@@ -248,8 +251,8 @@
                                         <TextBlock Text="{Binding CpuPercent, StringFormat='{}CPU: {0:F1}%'}" Foreground="{DynamicResource AccentCpu}" FontSize="12" FontWeight="SemiBold" TextAlignment="Center"/>
                                     </Border>
                                     <!-- RAM Badge -->
-                                    <Border Background="{DynamicResource BgControlHover}" CornerRadius="4" Padding="8,4" MinWidth="96">
-                                        <TextBlock Text="{Binding MemoryMB, StringFormat='{}RAM: {0:F0} MB'}" Foreground="{DynamicResource AccentRam}" FontSize="12" FontWeight="SemiBold" TextAlignment="Center"/>
+                                    <Border Background="{DynamicResource BgControlHover}" CornerRadius="4" Padding="8,4" MinWidth="100" ToolTip="{Binding MemoryTooltip}">
+                                        <TextBlock Text="{Binding RamBadgeDisplay}" Foreground="{DynamicResource AccentRam}" FontSize="12" FontWeight="SemiBold" TextAlignment="Center"/>
                                     </Border>
                                 </StackPanel>
 

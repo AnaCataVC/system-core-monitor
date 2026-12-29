@@ -69,6 +69,7 @@ namespace SystemCoreMonitor.ViewModels
         public string MenuInspectText => LocalizationManager.Get("ProcMenuInspect");
         public string MenuOpenFolderText => LocalizationManager.Get("ProcMenuOpenFolder");
         public string MenuSearchOnlineText => LocalizationManager.Get("ProcMenuSearchOnline");
+        public string MenuTrimRamText => LocalizationManager.Get("ProcMenuTrimRam");
         public string MenuSuspendText => LocalizationManager.Get("ProcMenuSuspend");
         public string MenuResumeText => LocalizationManager.Get("ProcMenuResume");
         public string MenuPriorityText => LocalizationManager.Get("ProcMenuPriority");
@@ -83,6 +84,7 @@ namespace SystemCoreMonitor.ViewModels
         public string RunawayEndLabel => LocalizationManager.Get("ButtonRunawayEnd");
 
         public AsyncRelayCommand<ProcessMetric> TerminateProcessCommand { get; }
+        public AsyncRelayCommand<ProcessMetric> TrimProcessMemoryCommand { get; }
         public AsyncRelayCommand<RunawayProcess> EndRunawayCommand { get; }
         public RelayCommand<ProcessMetric> InspectProcessCommand { get; }
         public RelayCommand<ProcessMetric> OpenFolderCommand { get; }
@@ -98,12 +100,18 @@ namespace SystemCoreMonitor.ViewModels
         public RelayCommand ClearSearchCommand { get; }
 
         public event Action<string, NotificationType>? ShowToastRequested;
+        public event Func<Task>? RefreshTelemetryRequested;
 
         private List<ProcessMetric> _allProcesses = new();
 
         public ProcessesViewModel()
         {
-            LocalizationManager.LanguageChanged += () => OnPropertyChanged(string.Empty);
+            LocalizationManager.LanguageChanged += () =>
+            {
+                OnPropertyChanged(string.Empty);
+                _processes.Clear();
+                ApplyFilter();
+            };
             ClearSearchCommand = new RelayCommand(() => SearchFilter = string.Empty);
 
             TerminateProcessCommand = new AsyncRelayCommand<ProcessMetric>(async item =>
@@ -196,6 +204,35 @@ namespace SystemCoreMonitor.ViewModels
             {
                 var target = item ?? SelectedProcess;
                 if (target != null) ProcessManager.SearchProcessOnline(target.Name);
+            });
+
+            TrimProcessMemoryCommand = new AsyncRelayCommand<ProcessMetric>(async item =>
+            {
+                var target = item ?? SelectedProcess;
+                if (target == null) return;
+
+                var (ok, freedMB, error) = await Task.Run(() =>
+                {
+                    bool trimmed = MemoryOptimizer.TrimProcessWorkingSet(target.Id, target.Name, out double freed, out string err, target.StartTime);
+                    return (trimmed, freed, err);
+                });
+
+                if (ok)
+                {
+                    if (RefreshTelemetryRequested != null)
+                    {
+                        await RefreshTelemetryRequested.Invoke();
+                    }
+
+                    string msg = freedMB >= 0.5
+                        ? string.Format(LocalizationManager.Get("ToastProcessRamTrimmed"), target.Name, freedMB)
+                        : string.Format(LocalizationManager.Get("ToastProcessRamTrimmedMinimal"), target.Name);
+                    ShowToastRequested?.Invoke(msg, NotificationType.Success);
+                }
+                else
+                {
+                    ShowToastRequested?.Invoke(error, NotificationType.Warning);
+                }
             });
 
             SuspendProcessCommand = new RelayCommand<ProcessMetric>(item =>
@@ -330,7 +367,8 @@ namespace SystemCoreMonitor.ViewModels
 
             var targetList = query.ToList();
             _processes.SyncInPlace(targetList, (a, b) =>
-                a.Id == b.Id && a.CpuPercent == b.CpuPercent && a.MemoryMB == b.MemoryMB && a.IsResponding == b.IsResponding);
+                a.Id == b.Id && a.CpuPercent == b.CpuPercent && a.MemoryMB == b.MemoryMB &&
+                a.PrivateMemoryMB == b.PrivateMemoryMB && a.IsResponding == b.IsResponding);
         }
     }
 }
